@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Event Gate Pass System</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    h1 { color: #2c3e50; }
+    .container { max-width: 600px; margin: auto; padding: 20px; border: 1px solid #ccc; border-radius: 10px; }
+    .entry { border-bottom: 1px solid #ddd; padding: 10px 0; }
+    .btn { padding: 8px 15px; margin: 5px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    .btn:hover { background: #2980b9; }
+    #admin-section { margin-top: 40px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Gate Entry System</h1>
+    <h3>Student Upload Form</h3>
+    <form id="uploadForm">
+      <label>Name:</label><br>
+      <input type="text" id="studentName" required><br><br>
+
+      <label>Event:</label><br>
+      <input type="text" id="eventName" required><br><br>
+
+      <label>Upload Bill:</label><br>
+      <input type="file" id="billFile" required><br><br>
+
+      <label>Upload Payment Screenshot:</label><br>
+      <input type="file" id="ssFile" required><br><br>
+
+      <button type="submit" class="btn">Submit</button>
+    </form>
+  </div>
+
+  <div id="admin-section" class="container">
+    <h2>Admin Dashboard</h2>
+    <div id="entries"></div>
+    <button class="btn" onclick="generateGatePass()">Generate Gate Pass</button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const entries = [];
+
+    document.getElementById("uploadForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const name = document.getElementById("studentName").value;
+      const event = document.getElementById("eventName").value;
+      const bill = document.getElementById("billFile").files[0]?.name;
+      const ss = document.getElementById("ssFile").files[0]?.name;
+
+      const entry = { name, event, bill, ss };
+      entries.push(entry);
+      displayEntries();
+      alert("Entry submitted!");
+      this.reset();
+    });
+
+    function displayEntries() {
+      const entriesDiv = document.getElementById("entries");
+      entriesDiv.innerHTML = "";
+      entries.forEach((e, i) => {
+        entriesDiv.innerHTML += `
+          <div class="entry">
+            <b>${i+1}. ${e.name}</b> (Event: ${e.event})<br>
+            Bill: ${e.bill} | Screenshot: ${e.ss}
+          </div>
+        `;
+      });
+    }
+
+    function generateGatePass() {
+      if (entries.length === 0) {
+        alert("No entries to include in gate pass.");
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.text("Gate Pass - Event Entries", 20, 20);
+
+      entries.forEach((e, i) => {
+        doc.text(`${i+1}. ${e.name} - ${e.event}`, 20, 40 + i*10);
+      });
+
+      doc.save("GatePass.pdf");
+    }
+  </script>
+
+</body>
+</html>
